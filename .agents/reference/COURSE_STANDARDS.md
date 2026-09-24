@@ -25,7 +25,7 @@ These are conventions for this completed tracker, not universal rules imposed by
 - Use lowercase package names, `UpperCamelCase` types, `lowerCamelCase` methods and variables, and `UPPER_SNAKE_CASE` constants.
 - Use explicit ordered imports and no wildcard imports.
 - Keep fields private and expose the smallest API callers require.
-- In the CLI, only constructors, `ConsoleApplication.run()`, and `TextTable.render(...)` are public.
+- Keep public CLI APIs limited to the entry point and contracts actually needed across package boundaries; lesson 2.4 introduces a callable application boundary in `tools`, without prescribing its class name.
 
 ## Tests
 

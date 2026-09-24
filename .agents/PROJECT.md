@@ -1,6 +1,6 @@
 # Griddlers - Active Course Scope
 
-Status: course handoff prepared; learner implementation has not started.
+Status: Chapter 2 is open; lesson 2.3 is current, with a working grid, clue derivation, renderer, and CLI parser. Lesson 2.4 is written ahead and was refitted on 2026-09-23; its application contract and harness remain learner work.
 
 ## Purpose
 
@@ -19,21 +19,23 @@ The finished project will provide:
 ## Technical architecture
 
 ```text
-com.connorjensen.griddlers          deterministic engine; no file, network, or stream I/O
-└── tools                           runnable programs, file I/O, and terminal interaction
+com.connorjensen.griddlers          Main, the composition root
+├── tools                          application boundary and I/O
+├── engine                         deterministic computation and string rendering; no I/O
+└── model                          grid and clue data; no I/O
 
 web/                                browser client introduced in Chapter 10
 puzzles/                            generated JSON introduced in Chapter 9
 ```
 
-Dependency direction is `tools -> engine`, never the reverse. Browser play logic and DOM code will also remain separate so the non-DOM behavior can be tested without a browser.
+Dependency direction is `tools -> engine -> model`, never the reverse, with `Main` composing the application above them. Browser play logic and DOM code will also remain separate so the non-DOM behavior can be tested without a browser.
 
 ## Course state
 
 - Chapter 1 is complete and remains in the separate Job Application Tracker repository.
-- Chapter 2 is open and owns `lessons/ch02-the-workshop-rebuilt/`. It ends with a terminal application that runs, is interactable, and creates basic nonograms - not a copy of Chapter 1's tracker, but a working program rather than a toolchain with nothing behind it.
+- Chapter 2 is open and owns `lessons/ch02-the-workshop-rebuilt/`. Its current milestone is a dependable one-shot CLI that generates and exports boards with clues, supports reproducible random runs, and has flow and process evidence. Interactive play and solvability guarantees remain later work.
 - Chapters 3-14 are goal lines in `lessons/SYLLABUS.md` and gain lessons only on arrival.
-- Only one chapter is open at a time, and only one of its lessons is written at once. The next lesson is drafted when the current one closes, against the code that actually exists by then.
+- Only one chapter is open at a time. `.agents/COURSE_MAINTENANCE.md` owns the one-written-lesson rule and the explicit `ahead` exception currently used for 2.4; this refit does not advance either lesson's state.
 - A lesson is a checkpoint that establishes real features in real files. Completing one must mean the application does something it could not do before, never that a set of instructions was followed.
 - Production code tracks toward roughly 50% complete by the midpoint of a chapter and 80-90% entering its capstone, so the capstone is a welcome challenge that carries the work to finished rather than a build from scratch.
 
@@ -48,4 +50,4 @@ Dependency direction is `tools -> engine`, never the reverse. Browser play logic
 
 ## Explicit non-goals
 
-Before a measured need exists, this project does not include React, Vite, Canvas rendering, Playwright, IndexedDB, App Store packaging, grids larger than 10x10, colored Nonograms, or performance optimizations. Chapter 14's dynamic-programming solver is a learning finale rather than a browser feature.
+Before a measured need exists, this project does not include React, Vite, Canvas rendering, Playwright, IndexedDB, App Store packaging, colored Nonograms, or performance optimizations. The browser target remains at most 10x10; the existing CLI accepts sizes 1 through 50, which the 2.4 refit preserves without enlarging that target. Chapter 14's dynamic-programming solver is a learning finale rather than a browser feature.

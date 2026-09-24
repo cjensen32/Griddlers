@@ -33,11 +33,11 @@ Weight is the share of total course time each chapter is expected to take, estim
 
 ## What each chapter builds
 
-**Ch 2 — The Workshop, Rebuilt** *(open)* — reproduce the Chapter 1 toolchain from memory, then build the end-to-end test harness you will use for the next twelve chapters, before there is any nonogram code worth testing. Lessons: [`ch02-the-workshop-rebuilt/`](ch02-the-workshop-rebuilt/README.md).
+**Ch 2 — The Workshop, Rebuilt** *(open)* — reproduce the Chapter 1 toolchain, establish the grid and clues, then make the CLI dependable and build its reusable end-to-end harness. Lessons: [`ch02-the-workshop-rebuilt/`](ch02-the-workshop-rebuilt/README.md).
 
-**Ch 3 — Seeing the Board** — print a nonogram grid to the terminal. No clues, no solving, no puzzle — just a board you can look at. Everything in the rest of the course is debugged through this output.
+**Ch 3 — Seeing the Board** — develop the terminal presentation from the board printer already established in Chapter 2, so later engine behavior stays visible.
 
-**Ch 4 — Clues** — derive clue arrays from a solved grid by run-length encoding, and render them in the gutters around the board. Clues are always derived from a solution, never authored, which makes an entire category of bug impossible.
+**Ch 4 — Clues** — build on Chapter 2’s clue derivation and gutters so solution-derived clues are ready for solver work.
 
 **Ch 5 — Brute-force solver** — enumerate every valid placement for one line and intersect them. Correct and slow on purpose; it becomes the oracle that proves Chapter 14 right.
 
@@ -65,7 +65,7 @@ Weight is the share of total course time each chapter is expected to take, estim
 
 One chapter is open at a time and owns a directory here. Every chapter below it is a goal line and nothing more — no lessons, no guarantees, no test plan — until you reach it.
 
-Inside the open chapter, two lessons are written at any moment: the one you are on and the one queued behind it. The rest are stubs holding a title. When a lesson closes, the queued one is refitted to what you actually built, then the next stub is written out.
+Inside the open chapter, one lesson is written at a time; the rest are stubs until needed. A learner-requested `ahead` lesson is an explicit exception and is refitted to the actual checkout before opening. Chapter 2 currently has that exception for lesson 2.4; no further lesson is drafted in this refit.
 
 A lesson closes when the test it names is green and the commit has landed. The capstone is written after the chapter's last lesson, from the suite you built rather than as a target handed to you in advance — which is why `CAPSTONE.md` holds only the chapter's "Must be true" list until then.
 
@@ -73,13 +73,13 @@ Test tiers and what makes a test worth keeping are in [`TESTING_STANDARDS.md`](T
 
 ## The four standing rules
 
-**1. The terminal renderer comes before everything else.** Chapter 3 builds a board printer with no clues, no solver, and no puzzle behind it. From then on, every single thing you build has a way to be *looked at*, and "print the board and stare at it" is your primary debugging tool. Most nonogram bugs are visible on sight and invisible in a stack trace.
+**1. Keep the engine’s work visible.** Chapter 2 already has a board printer with clue gutters. Later work builds on that output rather than rebuilding it from scratch; inspecting a board remains a useful debugging tool.
 
 **2. You write every test.** No agent-authored test enters this repository, ever — not as a grader, not as a hidden capstone file, not as a favour when you are tired. An agent may tell you a test is missing, may review a test you wrote, and may show you an example on unrelated code. It may not write one for you.
 
 **3. Tests ship with the lesson, not after the chapter.** A lesson is done when its test is green.
 
-**4. Functions return Strings; only `main` prints.** You already built this rule in Chapter 1 as `TextTable` — this is a restatement, not a lesson. Break it and most of the tests in this course become impossible to write.
+**4. Computation returns values; the application owns I/O.** Engine rendering returns a string. `Main` connects real process streams, and lesson 2.4’s application boundary in `tools` receives controlled output destinations so flow tests can exercise the same workflow without replacing global streams.
 
 ---
 ## Repository layout
@@ -95,7 +95,7 @@ Griddlers/
 │  ├─ JOURNAL.md                    stuck/unstuck log and per-chapter gap counts
 │  └─ chNN-<name>/                  one directory, for the open chapter only
 │     ├─ README.md                  the chapter's goal, rule, and lesson table
-│     ├─ NN-<lesson>.md             written: the current lesson and the one queued
+│     ├─ NN-<lesson>.md             written: the current lesson; ahead only by request
 │     ├─ NN-<lesson>.md             stub: a title, until its turn comes
 │     └─ CAPSTONE.md                "Must be true" until the chapter ends
 ├─ src/main/java/com/connorjensen/griddlers/

@@ -1,6 +1,6 @@
 # Chapter 2 — The Workshop, Rebuilt
 
-**Goal:** reproduce the Chapter 1 toolchain from memory, build the end-to-end test harness you will use for the next twelve chapters, and finish with a terminal application that runs, is interactable, and creates basic nonograms. The toolchain is the means; the working program is the point.
+**Goal:** reproduce the Chapter 1 toolchain from memory, build the end-to-end test harness you will use for the next twelve chapters, and finish with a dependable command-line application that generates and exports boards with clues. Interactive play comes later. The toolchain is the means; the working program is the point.
 
 **The rule for this chapter:** write every file by hand, from memory, before opening the tracker. When you are stuck for more than twenty minutes, open it, look at exactly the thing you are stuck on, close it, and type your own version.
 
@@ -12,16 +12,26 @@ One is written at a time. When the current lesson goes green, the next is writte
 |-----|----------------------------------------------------------|---------|----------|------|------|
 | 2.1 | [The POM, from memory](01-the-pom.md)                    | 4.80    | green    | ☑   | 6    |
 | 2.2 | [Quality gates, from memory](02-the-quality-gates.md)    | 4.50    | green    | ☑   | 4    |
-| 2.3 | [The three packages](03-the-three-packages.md)           | 2.7     | current  | ☐   | 1    |
+| 2.3 | [The three packages](03-the-three-packages.md)           | 2.7     | current  | ☐   | 5    |
 | 2.4 | [The end-to-end harness](04-the-end-to-end-harness.md)   |         | ahead    | ☐   | —    |
 | 2.5 | [The failure catalogue](05-the-failure-catalogue.md)     |         | stub     | ☐   | —    |
 | 2.6 | [Git + commit grammar](06-git-and-the-commit-grammar.md) | —       | optional | ☐   | —    |
 | ★  | [Must be true](CAPSTONE.md)                              |         | stub     | ☐   | —    |
 |     | **Total**                                                | **9.3** |          |      |      |
 
-A lesson closes when its tests are green, its `Close out` questions are answered, and the commit has landed. A lesson split into parts closes one part at a time, each with its own commit.
+A lesson closes when its tests are green, its active `Close out` questions are answered, and the commit has landed. Planning questions explicitly settled or deferred in the handoff are not additional unanswered gates. A lesson split into parts closes one part at a time, each with its own commit.
 
 2.1 closed on 2026-08-29 at roughly 4.80 hours, over three submissions. `Open` counts what it left for a later lesson because no checkbox named it; `lessons/JOURNAL.md` itemises the six under `Open gaps`, five of which were routed to 2.2.
+
+## Current handoff — 2026-09-23
+
+Start with [lesson 03 Part 3](03-the-three-packages.md#part-3--finish-the-foundation) for the remaining unit-test work and understanding questions. Its checked Parts 1 and 2 record earlier checkpoints, not today's build result.
+
+[Lesson 04](04-the-end-to-end-harness.md) now owns the application boundary, print/save/error contract, seeds, the first flow test, the subprocess harness, and executable-JAR delivery. These are assigned work, not completed features. The learner approved this refit while 03 is current, so 04 retains its explicit `ahead` exception; neither lesson changes state here.
+
+The [handoff note](resources/l03/the-refit-handoff.md) supplies evidence, not a competing checklist. The five 2.3 open-gap rows in the [journal](../JOURNAL.md#open-gaps) include the carried build topic, three transfers, and the deferred player-state distinction. Recorded hours are unchanged.
+
+The dated entries below describe earlier decisions. Where their old queue rules or task allocations differ, this handoff and the current lesson files describe what to do now.
 
 ## What changed on 2026-09-07
 

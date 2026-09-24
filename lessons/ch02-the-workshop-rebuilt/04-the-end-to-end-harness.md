@@ -1,118 +1,125 @@
 # 2.4 — The end-to-end harness
 
-*New. Chapter 1's `MainProcessTest.java` is the thing you are generalising.*
+End goal is to make `Main` and `tools` a dependable, reproducible command and add a reusable JVM harness in the test tree, so the program works outside the IDE and its process behavior stays tested.
 
-This is the lesson the chapter exists for. Every tier 3 test you write from Chapter 3 to Chapter 14 calls the thing you build here, so it gets built once, carefully, before there is any nonogram code to distract you.
+Start after [lesson 2.3's handoff](03-the-three-packages.md#handoff-to-24). You already have a grid model, generation, clue derivation, rendering, and a parser. This lesson gives that working foundation an application contract, a flow test, process tests, and an executable JAR.
 
-A tier 3 test launches a real JVM, feeds it stdin, waits, and asserts on what came back. Written inline it is forty lines of plumbing wrapped around three lines of assertion, and the plumbing is where the bugs live — a pipe that fills and deadlocks, a charset that only misbehaves on a different machine, a hang that takes the whole build down with it. Written once as infrastructure, it is one call.
-
-Read `~/repos/JAVA/job-application-tracker/src/test/java/com/connorjensen/jobtracker/MainProcessTest.java` before you start. Every non-obvious line in it is there because of a bug. You are turning that file into something reusable, not copying it.
-
-Lesson 2.3 decided two things that land on this lesson directly. Whichever way you answered the test-sources question, it decides whether `import-control.xml` governs the file you are about to write — and a subprocess harness is the most import-hungry file in the repository. And the `Main` exclusion in your coverage rule was written when `Main` did nothing at all; this is the lesson that gives it something to do.
-
-## Must be true when you're done
-
-- [ ] one class in the test tree whose only job is launching a JVM — it asserts nothing itself, per `lessons/TESTING_STANDARDS.md`, and Surefire does not try to run it as a test
-- [ ] it takes the main class to run and the stdin to feed it, and hands back the exit code together with stdout and stderr decoded as UTF-8 rather than as whatever the running machine's default happens to be
-- [ ] a child that never exits fails the calling test inside a bounded time instead of hanging `mvn verify` until someone notices
-- [ ] the classpath handed to the child is the one Maven actually built, discovered at runtime rather than written into the file
-- [ ] stdout and stderr are both readable after the run, and a child that writes more than a pipe holds still completes — and you have run the version that does not, so you can name the line that prevents it
-- [ ] one tier 3 test uses the harness against `com.connorjensen.griddlers.Main` and asserts the exit code together with the whole of stdout rather than a fragment of it, which means `Main` prints something worth asserting
-- [ ] 2.3's boundary still passes with the harness in the tree, and where the harness is allowed to live is a consequence of the answer you gave there rather than a coincidence
-- [ ] the coverage rule and the harness are reconciled on purpose — you can say whether code exercised only inside the child is counted, and the POM says the same thing you just said
-
-## Done when
-
-- [ ] `mvn -B verify` is green, the tier 3 test appears in `target/surefire-reports/` by name, and the collector's test ladder reports a tier 3 file where it previously reported `none`
-- [ ] you have watched the timeout fire — a deliberately hanging main fails its test rather than stalling the suite — and then put things back
-- [ ] `mvn test` reports the new total with failures, errors, and skips at 0
-- [ ] every term this lesson sent you to look up has a `2.4` row in the journal's `Definitions` table with a definition in it
-- [ ] `git status` is clean and the commit has landed
+Four checkpoints, each intended for a manageable sitting. Each ends with its relevant tests and `mvn -B verify` green, then one learner-owned commit. All implementation, fixtures, and tests are yours to write; this file specifies outcomes rather than providing solutions.
 
 ## Reach for
 
-`ProcessBuilder`, and the overload of `Process.waitFor` that takes a duration. `destroyForcibly` for what you do when that duration runs out.
+| Resource | What it's for |
+|---|---|
+| [`TESTING_STANDARDS.md`](../TESTING_STANDARDS.md) | Choose the narrowest useful test tier |
+| [`resources/l04/the-harness-boundary.md`](resources/l04/the-harness-boundary.md) | Process pitfalls, required stress scenarios, and optional investigations |
+| [`resources/changing-code.md`](resources/changing-code.md) | Extract a boundary without losing working behavior |
+| [JUnit 5.11.3 guide](https://docs.junit.org/5.11.3/user-guide/index.html) | Parameterized cases, `@TempDir`, and exception assertions; test dependency only |
+| [`java.util.Random`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html) | Seeded sequences and their reproducibility guarantee |
+| [`ProcessBuilder`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ProcessBuilder.html) | Argument lists, working directories, and separate streams |
+| [`Process`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Process.html) | Java 21's `waitFor(long, TimeUnit)`, stream lifecycle, and `destroyForcibly` |
+| [`System`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html) | Java location, classpath, and supported stream-encoding properties |
+| [Surefire class loading](https://maven.apache.org/surefire/maven-surefire-plugin/examples/class-loading.html) | Discover the runtime test classpath without assuming its representation |
+| [Surefire test discovery](https://maven.apache.org/surefire/maven-surefire-plugin/examples/inclusion-exclusion.html) | Keep helpers out of test discovery |
+| [JaCoCo agent setup](https://www.jacoco.org/jacoco/trunk/doc/prepare-agent-mojo.html) | Which JVM receives instrumentation and what exclusions mean |
+| [Maven Archiver](https://maven.apache.org/shared/maven-archiver/examples/classpath.html) | Executable-JAR manifest and the entry point |
 
-The JVM you are already running knows where its own executable lives and what classpath it was started with. Both are system properties, and finding them is the lesson — hardcoding `target/classes` is what breaks the first time someone adds a dependency. Print the classpath property from inside a test under `mvn test`, then print it from the same code run another way, and compare before you decide what to hand the child: only one of the two is a list of directories.
+## Part 1 — a dependable command
 
-`Process.getInputStream` is the child's *output*. Read the name against the direction of flow once, deliberately, and you will never lose an afternoon to it.
+### The work
 
-`StandardCharsets.UTF_8` everywhere a byte becomes a character. An `InputStreamReader` built without a charset is a test that passes on your machine and fails on a build server, which is strictly worse than one that fails on both.
+1. **Expose the application workflow in `tools`.** The same callable boundary used by `Main` accepts arguments and controlled output/error destinations and returns an exit status. `Main` connects the real process; narrower tests do not replace global streams or terminate their JVM.
+2. **Make saving an explicit request.** Printing is the default; a file appears only when requested with `--out`.
+3. **Give failures a useful contract.** Distinguish argument errors from save failures, and keep diagnostics separate from the board.
+4. **Make usage discoverable.** Standalone `--help` and `-h` explain the command without generating a board or writing a file.
 
-The four characters Chapter 3's renderer prints are in `.agents/reference/course-rationale.md`, Appendix A: `█`, `·`, `✕`, `▓`. Not one is ASCII. The charset box above is not hygiene — it is the reason the first renderer test you write in Chapter 3 either works everywhere or works only here.
+### Must be true
 
-Look up what happens when a child fills its stdout pipe while the parent is blocked in `waitFor`. That deadlock decides the order of operations in your harness, and it is the single most common way this class is written wrong. The pipe's capacity is a property of the operating system rather than of Java, which is why picking a size you believe is safe is not the fix.
+| Input or event | stdout | stderr | Exit and side effects |
+|---|---|---|---|
+| No flags | The existing deterministic 4×4 board and clues | Empty | `0`; no file or directory created |
+| Valid `--out` | The complete board | A destination message | `0`; saved UTF-8 content matches the board |
+| Save fails | The complete board is still available | A concise save diagnostic, not an uncaught stack trace | `1`; no success message |
+| Invalid arguments | Empty | A useful argument diagnostic | `2`; no generation or file creation |
+| Standalone `--help` or `-h` | Usage and supported options | Empty | `0`; no generation or file creation |
 
-`redirectErrorStream` merges the two streams into one. Decide whether you want that before you write it — the answer changes what you can tell the reader when a test fails at 2am.
+- [ ] tier 1 tests exercise the application boundary's success and error behavior through supplied destinations and returned statuses
+- [ ] existing aliases, ASCII rendering, and sizes `1` through `50` still work; explicit destinations retain overwrite behavior, and a missing parent directory remains a save error
+- [ ] file destinations containing spaces work, and tests leave their files inside owned temporary directories
+- [ ] application logic is measured by the existing coverage rules; only a thin process adapter remains excluded, with its reason documented
 
-Decide what "no input" means to your harness: a stream that is empty, or one that is closed. A child blocking forever on a read from something you never closed is the same hang you already have a timeout for, arriving for a completely different reason, and the timeout cannot tell you which one you got.
+Expected text is a regression contract, not a permanent freeze: change the expectation deliberately when the user-visible behavior changes. Do not recreate the deleted one-method file wrapper just to satisfy an old lesson.
 
-Surefire decides what is a test by filename, and your harness is not one. Check the default includes before you name the file, and re-read the `!2` footnote you wrote in the journal about them — you already know more about this than that row does.
+## Part 2 — a board you can reproduce
 
-`prepare-agent` sets `argLine`, which is the journal row you wrote in 2.2. So the JVM running your tests carries `-javaagent` and the JVM your harness starts does not, unless you put it there. Before deciding whether to, find out what two JVMs writing one `jacoco.exec` do to each other. `RuntimeMXBean#getInputArguments` is the tempting way to copy the parent's arguments wholesale; decide, rather than inheriting by accident.
+### The work
 
-If 2.3 left the test tree governed, check what `import-control.xml` says about the engine package before you choose where the harness lives — a harness needs streams, and the rule has an opinion about where streams come from. Moving the file is one answer and writing a rule for the test tree is another; they are not the same answer and only one of them scales to Chapter 9.
+1. **Accept a caller-supplied seed.** Extend the parsed-argument contract with an optional signed `long` seed; `--seed` selects random generation.
+2. **Report the effective seed.** An unseeded `--random` run chooses a seed and reports it on stderr; a supplied seed is reported there too. The generated board depends on that value, its size, and the generation algorithm.
+3. **Control randomness in narrower tests.** The source of an automatically selected seed can be controlled without depending on the clock or replacing global state.
+4. **Prove the real application flow.** A tier 2 `*FlowTest` drives the same boundary `Main` calls, through parse → generate → clues → render → optional save.
 
-`Main` currently prints nothing, so there is no stdout worth asserting. That is yours to change; `Main` is your file.
+### Must be true
 
-## Pop quiz
+- [ ] default generation stays alternating; `--seed` selects random generation, and a seed combined with explicit `--random false` is rejected regardless of their order
+- [ ] valid signed-long seeds are accepted; missing, malformed, and out-of-range seed values are argument errors
+- [ ] the same size and seed reproduce the same board, and the reported seed from an automatically seeded run reproduces that run
+- [ ] the flow test includes an independently checked expected board with actual clue gutters, and saved content agrees with stdout
+- [ ] the expectation is not computed by calling the production renderer or clue derivation; different seeds are not assumed always to produce different boards
 
-Answer these from memory, editor closed.
+The engine already accepts a `Random`; build on that seam. Reproducibility is scoped to the same generation algorithm. Random filling and clue derivation do not yet guarantee a uniquely solvable puzzle.
 
-1. Name a bug this harness catches that a tier 1 and a tier 2 test, both passing, cannot.
-2. A child writes 200KB to stdout. The parent calls `waitFor()` and then reads. Describe exactly what happens and why.
-3. Your harness decodes stdout with the platform default charset and the test passes. Whose machine does it fail on, and why is a test that fails elsewhere worse than one that fails here?
-4. Where does the child's classpath come from? What specifically breaks the day you hardcode it?
-5. The harness asserts nothing. Why is that a rule rather than a preference — what goes wrong in a suite where shared infrastructure carries its own assertions?
-6. The timeout expires and you call `destroyForcibly`. The process ignores it. What is still true about the test result, and what is not?
+## Part 3 — a harness that finishes
 
-## Homework — eight children, and what the harness says about each
+### The work
 
-- copy [`resources/l04/HarnessProbe.java`](resources/l04/HarnessProbe.java) into the test tree; it takes one argument and has no imports, so it makes no decisions for you about where the harness lives
-- one probe behaviour per run, and record the exit code, both byte counts, and the wall time as you go
-- the wall time is the column that catches the bug in section 2, so write it down even when it is boring
-- the probe comes out of the tree before the commit, exactly the way `StyleViolations.java` did in 2.2
+1. **Define a reusable launch boundary.** The harness accepts a main-class name, an argument list, stdin, a working directory, and a timeout; a completed run returns exit code and separate UTF-8 stdout and stderr.
+2. **Discover the Java runtime and classpath.** Use the running test environment, not a hardcoded installation or `target/classes`. Keep argument boundaries intact, including paths with spaces.
+3. **Bound the entire execution.** Input delivery, output collection, waiting, and cleanup must not leave the calling test blocked indefinitely. EOF follows supplied input, including empty input.
+4. **Keep evidence for infrastructure failures.** Write test-only helper mains and harness regression tests for the scenarios in the supporting guide. Retain these learner-written helpers; they are different from disposable style-violation probes.
 
-### 1. The matrix
+### Must be true
 
-Predict every row before running any of it.
+- [ ] the harness lives in the test tree's `tools` package, contains no assertions, and its helper filename is not discovered as a test
+- [ ] a completed nonzero exit is returned normally; launch, I/O, and timeout failures are distinguished with diagnostic exceptions
+- [ ] UTF-8 is explicit at both ends of the subprocess contract, and stdout/stderr remain separately observable
+- [ ] large output on both streams completes with complete captured output; input reaches EOF; Unicode survives exactly
+- [ ] a hanging child and a child that does not consume large supplied input each fail within a bounded interval, including cleanup
+- [ ] timeout diagnostics identify the attempted launch and retain available output; no live child or blocked helper remains, and a following launch succeeds
+- [ ] the existing package rules still pass, and no parent JVM arguments or JaCoCo agent options are copied wholesale into the child
 
-| # | Argument  | The child does               | Predicted exit | Observed exit | stdout bytes | stderr bytes | Wall time |
-|---|-----------|------------------------------|----------------|---------------|--------------|--------------|-----------|
-| 1 | `silent`  | nothing, exits 0             |                |               |              |              |           |
-| 2 | `line`    | one short line               |                |               |              |              |           |
-| 3 | `small`   | 1KB to stdout                |                |               |              |              |           |
-| 4 | `flood`   | 200KB to stdout              |                |               |              |              |           |
-| 5 | `floode`  | 200KB to stderr              |                |               |              |              |           |
-| 6 | `glyphs`  | the four Appendix A glyphs   |                |               |              |              |           |
-| 7 | `echo`    | echoes stdin to end of input |                |               |              |              |           |
-| 8 | `hang`    | sleeps until killed          |                |               |              |              |           |
-| 9 | *(typo)*  | exits 3                      |                |               |              |              |           |
+Use fixtures for behavior this CLI does not have, such as reading stdin or deliberately hanging. Do not add those behaviors to the application for the harness's benefit. The detailed deadlock and encoding investigations are optional; bounded completion, stream separation, and UTF-8 are required.
 
-Row 5 tests the `redirectErrorStream` decision you made rather than the one you meant to make. Row 7 tests what you decided "no input" means. Row 8 should cost you the timeout and nothing else. Row 9 exists so that a typo in a test is a failure rather than a pass.
+## Part 4 — prove and ship the command
 
-### 2. The deadlock you have to cause on purpose
+### The work
 
-Write the harness the wrong way round once, deliberately: `waitFor` first, read afterwards. Run rows 3 and 4 against it, then bisect between them until you find the size where the behaviour changes. Record the number and the wall time either side of it.
+1. **Exercise `Main` in a real JVM.** One small `*ProcessTest` file uses the harness for seeded success with saving, an argument failure, and a save failure with the board preserved.
+2. **Package an executable JAR.** The standard-library application launches with `java -jar`; no bundled dependency JAR or extra test runner is needed.
+3. **Document how someone runs it.** The root README names Java 21 and gives build, help, redirection, explicit-save, and seed-replay examples.
+4. **Try the artifact outside the checkout.** After `mvn -B clean verify`, launch the newly built JAR from an owned temporary directory, following the README.
 
-Then answer three things. Which of `waitFor`, `destroyForcibly`, and your timeout actually ended the failing run. What the *test result* was — not what the terminal looked like, the result Surefire recorded. And whether the number you found is a fact about Java, about your harness, or about the machine you are sitting at, which decides whether it would be the same number in CI.
+### Must be true
 
-Then the judgement call, which is the actual exercise. Your timeout turned a deadlock into a test failure, so a suite carrying this bug is not hung — it is red, slowly, in one test, for a reason the failure message never mentions. Decide whether that is the timeout doing its job or the timeout hiding the defect, and say what someone would have to read to tell the difference. Fix the order afterwards and confirm the number stops mattering.
+- [ ] process tests assert exact stdout and the real process status for success, argument failure, and save failure, with stderr checked separately
+- [ ] process tests verify the requested file and absence of unintended files; parser combinations remain covered at tier 1
+- [ ] Surefire reports the process test and the test ladder contains both a flow test and a process test
+- [ ] `mvn -B clean verify` passes the existing style, test, and coverage gates and builds the executable JAR
+- [ ] the outside-checkout JAR demonstration proves help, print-only default behavior, saving, and replay of a reported seed
+- [ ] new journal terms have learner-written definitions, the lesson work is committed, and temporary experiment files and processes are gone
 
-### 3. Two ways to corrupt a glyph
+Application coverage comes from unit and flow tests. The harness does not instrument the child: its job is evidence about startup, arguments, streams, files, and process termination. A documented thin-`Main` exclusion remains; the old Surefire exclusion of production `Main.java` has no role in test discovery. The packaged JAR smoke check is manual in this lesson; the automated main-class checks stay under Surefire.
 
-Run row 6 and assert the exact string. Then break it on purpose, twice, by starting the *child* with a property that makes its default encoding something other than UTF-8. There are two such properties — one changes what `Charset.defaultCharset()` reports, the other changes only what reaches the console — and they do not do the same damage.
+## Close out
 
-Record, for each: what `od -c` shows of the bytes that arrived, whether your assertion failed, and whether the original four characters could in principle be recovered from what you received.
+Answer from memory, one or two sentences each.
 
-The point is the asymmetry. Explicit UTF-8 on your side of the pipe is necessary and it is not sufficient: one of these corruptions is something a decoder can undo, and the other is a lossy substitution that happened before any byte reached you. Say which is which, and say what that does to the sentence "my harness handles encoding correctly."
+1. What does a flow test exercise that the current renderer tests with blank gutters do not?
+2. Why can printing an error and returning from `main` report success to a shell?
+3. Why does the same seed need the same size and algorithm to reproduce a board?
+4. Why is a timeout around only `waitFor` insufficient when writing stdin or collecting output can block?
+5. What information would merging stderr into stdout lose for this application?
+6. What is different about launch failure, a completed nonzero exit, and timeout?
+7. Why can a process test pass without increasing the parent JVM's coverage report?
+8. What did running the packaged JAR outside the checkout prove that launching a class under Surefire did not?
 
-## Homework — must be true when you're done
-
-- [ ] every row of the matrix has a prediction written before its observation, and no blank cells
-- [ ] the size at which row 3's behaviour becomes row 4's behaviour is a number in the table, and you can say what it is a property of
-- [ ] you have watched the deliberately wrong harness fail, and can name the line in the right one that makes that size irrelevant
-- [ ] both glyph corruptions are recorded with the bytes that arrived, and you can say which one no decoder could have undone
-- [ ] the coverage-through-a-fork decision is written down in one direction, and the journal names the two you did not pick
-- [ ] the `Main` exclusion in the POM is either justified in one sentence against what `Main` now prints, or gone
-- [ ] `git status` shows no probe left in the tree, and the probe appears in no commit
+For the next lesson: which real failure from this work belongs in the failure catalogue, and what visible evidence helped you identify it? Bring that observation back when 2.5 is written; no interactive session, solver, player-state redesign, or browser work is required here.
