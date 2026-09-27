@@ -1,16 +1,19 @@
 package com.connorjensen.griddlers.tools;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 public class CLIParser {
+  public static final int DEFAULT_SIZE = 4;
+
   private CLIParser() {}
 
-  public record ParsedArgs(Path outPath, int size, boolean randomize) {}
+  public record ParsedArgs(Optional<Path> outPath, int size, boolean randomize) {}
 
-  public static ParsedArgs parse(String[] args, ParsedArgs defaults) {
-    Path outPath = defaults.outPath;
-    int size = defaults.size;
-    boolean randomize = defaults.randomize;
+  public static ParsedArgs parse(String[] args) {
+    Optional<Path> outPath = Optional.empty();
+    int size = DEFAULT_SIZE;
+    boolean randomize = false;
 
     for (int i = 0; i < args.length; i++) {
       switch (args[i]) {
@@ -23,7 +26,7 @@ public class CLIParser {
             throw new IllegalArgumentException("file must end with file extension '.txt'");
           }
 
-          outPath = Path.of(args[++i]);
+          outPath = Optional.of(Path.of(args[++i]));
         }
         case "--size", "-s" -> {
           if (i + 1 >= args.length) {
@@ -45,9 +48,9 @@ public class CLIParser {
           if (i < args.length - 1) {
             if (args[i + 1].equalsIgnoreCase("true") || args[i + 1].equalsIgnoreCase("false")) {
               randomize = Boolean.parseBoolean(args[++i]);
-            } else if (!args[i + 1].startsWith("-")) {
+            } else {
               throw new IllegalArgumentException(
-                  args[i] + " - value has to be true false or blank");
+                  args[i] + " - value has to be true, false, or blank");
             }
           }
         }

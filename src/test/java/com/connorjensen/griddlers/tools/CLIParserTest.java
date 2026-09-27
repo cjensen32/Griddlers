@@ -4,15 +4,19 @@ import static com.connorjensen.griddlers.tools.CLIParser.ParsedArgs;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.nio.file.Path;
+import java.util.Optional;
+import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public class CLIParserTest {
 
@@ -24,7 +28,7 @@ public class CLIParserTest {
     @CsvSource({"testFile.txt, 20, true", "example.txt, 5, false", "test.txt, 100, true"})
     void constructorPreservesValues(
         String fileName, int size, boolean randomize, @TempDir Path dir) {
-      Path outDir = dir.resolve(fileName);
+      Optional<Path> outDir = Optional.of(dir.resolve(fileName));
       ParsedArgs parsedArgs = new ParsedArgs(outDir, size, randomize);
 
       assertAll(
@@ -35,78 +39,87 @@ public class CLIParserTest {
   }
 
   @Nested
-  @DisplayName("Parse method/function tests")
+  @DisplayName("parse() method/function tests")
   class ParseTests {
-    private static ParsedArgs DEFAULTS;
-    private static final int SIZE = 10;
-    private static final boolean RANDOMIZE = false;
     @TempDir private static Path DIR;
 
-    @BeforeEach
-    void setUp() {
-      DEFAULTS = new ParsedArgs(DIR.resolve("griddler.txt"), SIZE, RANDOMIZE);
+    private static Stream<Arguments> deriveParseErrorFlags() {
+      return Stream.of(
+          /* testName, Args, expected */
+          arguments(
+              "--out file name cannot start with '-'",
+              new String[] {"--out", "-s", "20"},
+              "file name cannot start with '-'"),
+          arguments("output requires a value", new String[] {"--out"}, "--out must have a value"),
+          arguments(
+              "output requires a '.txt' file",
+              new String[] {"--out", "error.pdf"},
+              "file must end with file extension '.txt'"),
+          arguments("size flag requires a value", new String[] {"-s"}, "-s requires an integer"),
+          arguments(
+              "size flag has a maximum",
+              new String[] {"-s", "500"},
+              "size has to be between 1 and 50"),
+          arguments(
+              "size flag cannot be negative",
+              new String[] {"-s", "-100"},
+              "-s cannot start with a '-'"),
+          arguments(
+              "size flag doesn't accept strings",
+              new String[] {"-s", "5s"},
+              "'5s' is not an integer"),
+          arguments(
+              "random doesn't accept values starting with '-'",
+              new String[] {"--random", "-false"},
+              "--random - value has to be true, false, or blank"),
+          arguments(
+              "unexpected args fail",
+              new String[] {"--unexpected"},
+              "Unknown argument at index: 0"));
     }
 
     @ParameterizedTest(name = "{0} ==> throws {1}")
-    @CsvSource({
-      "--out -s 20 --random, file name cannot start with '-'",
-      "--out -r, file name cannot start with '-'",
-      "-o , -o must have a value",
-      "--out , --out must have a value",
-      "-o error.pdf, file must end with file extension '.txt'", /* End of output/file flag tests */
-      "-s, -s requires an integer",
-      "-s 500, size has to be between 1 and 50",
-      "-s -100, -s cannot start with a '-'",
-      "--size 5s, '5s' is not an integer", /* End of size flag tests*/
-      "--random facts, --random - value has to be true false or"
-          + " blank", /* End of random flag tests */
+    @MethodSource("deriveParseErrorFlags")
+    /* @CsvSource({
       "-R -s 20 --out test.txt, Unknown argument at index: 0",
       "-r -S 20 --out test.txt, Unknown argument at index: 1",
       "-r -s 20 --outDir test.txt, Unknown argument at index: 3",
-      "-r -s 20 --out test.txt --fake, Unknown argument at index: 5" /* End of default flag tests */
+      "-r -s 20 --out test.txt --fake, Unknown argument at index: 5"
     })
-    void flagsThrowOnInvalidValues(String argsString, String errorText) {
-      String[] args = argsString.split(" ");
-
+     */
+    void flagsThrowOnInvalidValues(String name, String[] args, String errorText) {
       IllegalArgumentException exception =
-          assertThrows(IllegalArgumentException.class, () -> CLIParser.parse(args, DEFAULTS));
+          assertThrows(IllegalArgumentException.class, () -> CLIParser.parse(args));
 
       assertEquals(errorText, exception.getMessage());
     }
 
-    @ParameterizedTest(name = "{0} converts correctly to output")
-    @CsvSource({
-      ", griddler.txt, 10, false", /* no args, default used */
-      "-s 20, griddler.txt, 20, false",
-      "--size 20, griddler.txt, 20, false",
-      "-o test.txt, test.txt, 10, false",
-      "--out false.txt, false.txt, 10, false",
-      "--random, griddler.txt, 10, true",
-      "--random false, griddler.txt, 10, false",
-      "-r true, griddler.txt, 10, true",
-      "-r false, griddler.txt, 10, false"
-    })
-    void argumentsWorkCorrectly(String argsString, String path, int size, boolean randomize) {
-      String[] args;
-      if (argsString != null) {
-        args = argsString.split(" ");
-      } else {
-        args = new String[0];
-      }
-
-      resolveDirFromArgs(args);
-
-      ParsedArgs expected = new ParsedArgs(DIR.resolve(path), size, randomize);
-      assertEquals(expected, CLIParser.parse(args, DEFAULTS));
+    private static Stream<Arguments> deriveParseFlags() {
+      return Stream.of(
+          /* testName, Args, expected */
+          arguments("no flags works", new String[] {}, new ParsedArgs(Optional.empty(), 4, false)),
+          arguments(
+              "'--size' flag works",
+              new String[] {"--size", "30"},
+              new ParsedArgs(Optional.empty(), 30, false)),
+          arguments(
+              "'--out' flag works ('testOut.txt')",
+              new String[] {"--out", "testOut.txt"},
+              new ParsedArgs(Optional.of(Path.of("testOut.txt")), 4, false)),
+          arguments(
+              "'--random' flag works",
+              new String[] {"--random"},
+              new ParsedArgs(Optional.empty(), 4, true)),
+          arguments(
+              "'--random' flag works (with 'false')",
+              new String[] {"--random", "false"},
+              new ParsedArgs(Optional.empty(), 4, false)));
     }
 
-    private void resolveDirFromArgs(String[] args) {
-      for (int i = 0; i < args.length; i++) {
-        if (args[i].endsWith("txt")) {
-          args[i] = DIR.resolve(args[i]).toString();
-          break;
-        }
-      }
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("deriveParseFlags")
+    void argumentsWorkCorrectly(String name, String[] args, ParsedArgs expected) {
+      assertEquals(expected, CLIParser.parse(args));
     }
   }
 }

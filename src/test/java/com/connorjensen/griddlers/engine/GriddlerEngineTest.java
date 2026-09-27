@@ -3,6 +3,7 @@ package com.connorjensen.griddlers.engine;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.Layout;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.alternatingCells;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.bottomAlign;
+import static com.connorjensen.griddlers.engine.GriddlerEngine.clues;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.deriveClueList;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.drawBody;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.drawTopClues;
@@ -11,6 +12,8 @@ import static com.connorjensen.griddlers.engine.GriddlerEngine.randomizeCells;
 import static com.connorjensen.griddlers.engine.GriddlerEngine.render;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.util.ArrayList;
@@ -81,8 +84,41 @@ public class GriddlerEngineTest {
     @CsvSource({"8", "5", "1", "25"})
     void randomizeCellsReturnsSquareOfRequestedSize(int size) {
       Random random = new Random(1L);
+      List<List<Cell>> randomCells = randomizeCells(size, random);
+      assertEquals(randomCells.size(), size);
+      for (List<Cell> row : randomCells) {
+        assertEquals(row.size(), size);
+      }
+    }
 
-      assertEquals(randomizeCells(size, random).size(), size);
+    @Test
+    void zeroSizeCellsReturnEmptyLists() {
+      List<List<Cell>> randomizeCellsOutput = randomizeCells(0, new Random(0));
+      assertAll(
+          randomizeCellsOutput.stream()
+              .map(
+                  innerList ->
+                      () -> assertTrue(innerList.isEmpty(), "Found non-empty inner list")));
+
+      List<List<Cell>> alternateCellsOutput = alternatingCells(0, 0);
+      assertAll(
+          randomizeCellsOutput.stream()
+              .map(
+                  innerList ->
+                      () -> assertTrue(innerList.isEmpty(), "Found non-empty inner list")));
+    }
+
+    @ParameterizedTest(name = "{0} produces no Unknown values")
+    @CsvSource({"1", "999", "581282250", "742276982", "387491495"})
+    void randomizeNeverProducesUnknownCells(long randomSeed) {
+      Random testRandom = new Random(randomSeed);
+      List<List<Cell>> randomCells = randomizeCells(4, testRandom);
+
+      for (List<Cell> row : randomCells) {
+        for (Cell cell : row) {
+          assertNotEquals(Cell.UNKNOWN, cell);
+        }
+      }
     }
   }
 
@@ -94,6 +130,11 @@ public class GriddlerEngineTest {
 
     private static Stream<Arguments> deriveCluesCases() {
       return Stream.of(
+          arguments(List.of(), List.of()),
+          arguments(List.of(Cell.EMPTY, Cell.FILLED, Cell.EMPTY), List.of(1)),
+          arguments(List.of(Cell.EMPTY, Cell.FILLED, Cell.EMPTY), List.of(1)),
+          arguments(List.of(Cell.FILLED, Cell.FILLED, Cell.EMPTY, Cell.FILLED), List.of(2, 1)),
+          arguments(List.of(Cell.FILLED, Cell.EMPTY, Cell.FILLED, Cell.FILLED), List.of(1, 2)),
           arguments(List.of(Cell.EMPTY, Cell.EMPTY, Cell.EMPTY), List.of()),
           arguments(List.of(Cell.FILLED, Cell.FILLED, Cell.FILLED), List.of(3)),
           arguments(List.of(Cell.FILLED, Cell.UNKNOWN, Cell.FILLED), List.of(1, 1)),
@@ -186,6 +227,10 @@ public class GriddlerEngineTest {
 
     private static Stream<Arguments> deriveMeasureCases() {
       return Stream.of(
+          arguments(
+              "both x+y sides are filled",
+              new Gutter(List.of(List.of(1, 2)), List.of(List.of(3))),
+              new Layout(2, 2, 3, 1)),
           arguments(
               "xClueSize determined by longest rowClues list ",
               new Gutter(List.of(List.of(1), List.of(1, 1, 1, 1, 1, 1)), List.of()),
@@ -379,7 +424,18 @@ public class GriddlerEngineTest {
               +---+---+---+---+---+---+---+---+
               """,
               alternatingCells(8, 7),
-              new Gutter(blankGutter(8), blankGutter(7))));
+              new Gutter(blankGutter(8), blankGutter(7))),
+          arguments(
+              "8 x 7: Non Square Griddler matches Golden Output",
+              """
+              +---+---+---+
+              | # | . | # |
+              +---+---+---+
+              | . | # | . |
+              +---+---+---+
+              """,
+              alternatingCells(3, 2),
+              new Gutter(blankGutter(3), blankGutter(2))));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -435,6 +491,39 @@ public class GriddlerEngineTest {
     @MethodSource("drawSquareCases")
     void renderSquareGriddler(String name, String expected, List<List<Cell>> cells, Gutter gutter) {
       assertEquals(expected, render(new Griddler(cells), gutter));
+    }
+
+    private static Stream<Arguments> drawExCases() {
+      return Stream.of(
+          arguments(
+              "1 x 1: Filled Griddler matches Golden Output",
+              """
+                | 1 |
+              --+---+
+              1 | # |
+              --+---+
+              """,
+              new Griddler(List.of(List.of(Cell.FILLED)))),
+          arguments(
+              "2 x 2: Blank Griddler matches Golden Output",
+              """
+              +---+---+
+              | . | . |
+              +---+---+
+              | . | . |
+              +---+---+
+              """,
+              new Griddler(
+                  List.of(List.of(Cell.EMPTY, Cell.EMPTY), List.of(Cell.EMPTY, Cell.EMPTY)))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("drawExCases")
+    void drawExtraCases(String testName, String expected, Griddler griddler) {
+      Gutter returnedGutters = clues(griddler);
+      String returned = render(griddler, returnedGutters);
+
+      assertEquals(expected, returned);
     }
 
     private static List<List<Integer>> blankGutter(int size) {
