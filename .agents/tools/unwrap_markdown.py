@@ -17,8 +17,8 @@ Every kept prose break is reported so it can be eyeballed; nothing else is silen
     python3 .agents/tools/unwrap_markdown.py lessons/*.md            rewrite in place
     python3 .agents/tools/unwrap_markdown.py --check lessons/*.md    report only, exit 1 if any file would change
 
-Do not run this over .agents/archive/**. That is a frozen record; see the Markdown
-rule in .agents/reference/COURSE_STANDARDS.md.
+Do not run this over .agents/archive/**. That is a frozen record.
+The .githooks/pre-commit hook runs --check over every staged .md file outside it.
 """
 import re
 import sys
@@ -31,7 +31,7 @@ LIST = re.compile(r"^(\s*)([-*+]|\d+[a-z]?[.)]|[A-Za-z][.)])\s+")  # includes le
 QUOTE = re.compile(r"^\s*>\s?")
 INDENT_CODE = re.compile(r"^ {4,}\S")
 QUOTE_BLANK = re.compile(r"^\s*>\s*$")
-NOTE = re.compile(r"^\s*[!?]\d+\s")  # JOURNAL.md learner (!n) and agent (?n) note markers
+NOTE = re.compile(r"^\s*[!?]\d+\s")  # GLOSSARY.md learner (!n) and agent (?n) note markers
 BOLD_LED = re.compile(r"^\s*(>\s?)?\*\*")
 BOLD_LABEL = re.compile(r"^\s*(>\s?)?\*\*[^*]+:\*\*")
 SENTENCE_END = re.compile(r"[.!?]['\"”’)]?\s*$")

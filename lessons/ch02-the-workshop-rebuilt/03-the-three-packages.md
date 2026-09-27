@@ -2,9 +2,9 @@
 
 End goal is to establish the grid, clue derivation, and rendering in `model` and `engine`, so the CLI has a tested foundation to build on.
 
-**Where you are:** Parts 1 and 2 produced a working board with clues, a separate argument parser, and an enforced package boundary. Part 3 closes the existing unit tests and understanding questions; lesson 2.4 owns the application workflow, seeds, output/error behavior, and broader tests.
+**Where you are:** Parts 1 and 2 produced a working board with clues, a separate argument parser, and an enforced package boundary. The lesson is closed as built; Part 3 says where the remaining items went.
 
-The checked boxes in Parts 1 and 2 record earlier checkpoints, not a claim that the current working tree is green. The review on 2026-09-23 ran 113 tests with two failures and three errors, all in the unfinished `CLIParserTest`; Spotless and Checkstyle passed, and the build stopped before checking coverage. Go straight to [Part 3](#part-3--finish-the-foundation) for the single current close-out checklist.
+The checked boxes in Parts 1 and 2 record earlier checkpoints, not a claim that the current working tree is green. The review on 2026-09-23 ran 113 tests with two failures and three errors, all in the unfinished `CLIParserTest`; Spotless and Checkstyle passed, and the build stopped before checking coverage.
 
 Each part ends with its relevant tests and `mvn -B verify` green, then the learner's work committed. The dependency direction remains `tools -> engine -> model`; `Main` is the composition root above those packages.
 
@@ -12,10 +12,6 @@ Each part ends with its relevant tests and `mvn -B verify` green, then the learn
 
 | Resource                                                                                             | What it's for                                                         |
 |------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| [`resources/l03/the-refit-handoff.md`](resources/l03/the-refit-handoff.md)                           | Evidence behind the remaining work and the boundary between 03 and 04 |
-| [`resources/test-shapes.md`](resources/test-shapes.md)                                               | Test shape and meaningful behavior checks                             |
-| [`resources/changing-code.md`](resources/changing-code.md)                                           | Reading failures and moving working code                              |
-| [`TESTING_STANDARDS.md`](../TESTING_STANDARDS.md)                                                    | Test tiers, fixture ownership, and maintenance                        |
 | [`ImportControl`](https://checkstyle.org/checks/imports/importcontrol.html)                          | Node matching and dependency boundaries                               |
 | [`jacoco:check`](https://www.jacoco.org/jacoco/trunk/doc/check-mojo.html)                            | Coverage rules and exclusions                                         |
 | [JUnit 5.11.3 guide](https://docs.junit.org/5.11.3/user-guide/index.html)                            | Parameterized arguments and temporary directories                     |
@@ -105,38 +101,7 @@ One renderer remains in `GriddlerEngine`. It returns a string; clue derivation r
 
 ## Part 3 — finish the foundation
 
-### The work
-
-1. **Finish the parser tests.** Separate successful parse cases from rejected arguments and check each case's expected value against its purpose.
-2. **Complete the existing unit-test evidence.** Review the later null-row guard, the lower size boundary, and copying on input and output; cover behavior rather than chasing a percentage.
-3. **Maintain the tests you already own.** Remove shared writable static fixtures, obsolete helpers, and redundant cases; make names and visibility consistent with the current classes.
-4. **Close the understanding questions.** Answer the active questions below and revisit the marked journal definitions. No new CLI feature is required here.
-
-### Must be true
-
-- [x] `CLIParserTest` has passing success and rejection cases, with no parameter-conversion errors or stale expected diagnostics
-- [ ] model and parser guards have evidence for a null row after the first row and a size below the permitted minimum
-- [ ] the grid's copying contract is proved on input and output, including the distinction between an unmodifiable outer snapshot and detached mutable rows
-- [ ] the existing suite has no shared writable static fixtures or obsolete helpers, and its names describe the behavior actually exercised
-- [ ] active close-out questions 1–4 are answered or corrected, and the journal's marked 2.3 definitions have been revisited by the learner
-- [ ] `mvn -B verify` passes, including the existing `LINE` and `BRANCH` thresholds of `0.9`; the current `Main` exclusion is recorded as temporary pending 2.4's application boundary
-- [ ] the learner's lesson work is committed and the final working-tree state is reviewed before lesson 2.3 is marked green
-
-### Handoff to 2.4
-
-Open [The end-to-end harness](04-the-end-to-end-harness.md) after Part 3 closes. It starts with the model, engine, and parser you already have; it does not ask you to rebuild them.
-
-| Work formerly assigned here                                                 | Where it now belongs                                     |
-|-----------------------------------------------------------------------------|----------------------------------------------------------|
-| Callable application workflow and the first tier 2 flow test                | 2.4 Parts 1–2, before the process tests                  |
-| Print-only defaults, explicit saving, diagnostics, and exit codes           | 2.4 Part 1                                               |
-| Caller-supplied seeds and replaying a random board                          | 2.4 Part 2                                               |
-| Real JVM execution, coverage rationale, and executable JAR                  | 2.4 Parts 3–4                                            |
-| Player state, `UNKNOWN` versus a marked empty cell, and solver presentation | Deferred design work; no new state or generator behavior |
-
-`Cell.UNKNOWN` remains a model state exercised by fixtures; neither current generator produces it. That limitation is recorded here rather than turned into a requirement to add gameplay. The existing rectangular model and square CLI can also coexist without adding a rectangular CLI in this handoff.
-
-These are transfers and deferrals, not completed implementation. Lesson 2.3 remains current until reviewed and committed; lesson 2.4 remains written ahead.
+Closed as built on 2026-09-27. Test cleanup (static fixtures, obsolete helpers, names) moved to [lesson 2.4 — Test triage](04-test-triage/README.md). Close-out questions 1–4 and the old handoff items (exit codes, seeds, flow test) moved to 2.5. New guard and copying tests wait for a later test-writing lesson.
 
 ## Close out
 

@@ -1,0 +1,56 @@
+#!/bin/sh
+#
+# Refuse a commit that stages hard-wrapped Markdown.
+#
+# Runs .agents/tools/unwrap_markdown.py --check over every staged .md file
+# (added, copied, or modified) outside .agents/archive/, which is a frozen
+# record. A file it would rewrite fails the commit. Fix a failure by joining
+# the wrapped lines by hand; don't run the script without --check on a file
+# that holds learner answers, since rewrite mode can fold answer lines together.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+
+files=$(git diff --cached --name-only --diff-filter=ACM -- '*.md' \
+  | grep -v '^\.agents/archive/')
+[ -n "$files" ] || exit 0
+
+# /usr/bin/python3 can be the Xcode stub, which prints a note and runs
+# nothing, so each candidate has to prove it can run code.
+py=
+for candidate in python3.14 python3; do
+  if "$candidate" -c 'import sys' >/dev/null 2>&1; then
+    py=$candidate
+    break
+  fi
+done
+if [ -z "$py" ]; then
+  echo "pre-commit: no working Python found (tried python3.14, python3)." >&2
+  echo "pre-commit: the Markdown wrap check cannot run, so the commit is refused." >&2
+  exit 1
+fi
+
+failed=
+# One path per line, so a name with spaces stays whole.
+IFS='
+'
+for f in $files; do
+  # Check the staged content, not the working tree.
+  tmp=$(mktemp) || exit 1
+  git show ":$f" >"$tmp"
+  if ! "$py" .agents/tools/unwrap_markdown.py --check "$tmp" >/dev/null; then
+    failed="$failed
+  $f"
+  fi
+  rm -f "$tmp"
+done
+
+if [ -n "$failed" ]; then
+  echo "pre-commit: hard-wrapped Markdown staged in:$failed" >&2
+  echo "pre-commit: join the wrapped lines by hand (rewrite mode can fold learner answer lines together)" >&2
+  exit 1
+fi
+exit 0
