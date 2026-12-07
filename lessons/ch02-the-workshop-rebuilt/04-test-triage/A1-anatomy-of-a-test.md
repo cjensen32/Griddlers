@@ -59,14 +59,14 @@ record Reading(int degrees, String room) {}
 Give each snippet exactly one verdict from the table above and name the rule. For the one you keep, name the careless edit that turns it red.
 
 ```java
-// A
+// A - Verdict is keep, breaks if the setTarget value is changed to a different number (5 -> 6 or 5 -> 4) 
 @Test
 void setTargetRejectsBelowFive() {
   Thermostat thermostat = new Thermostat();
   assertThrows(IllegalArgumentException.class, () -> thermostat.setTarget(4));
 }
 
-// B
+// B - Verdict is cut, name is vague, operations are done as group, hard/impossible to fail
 @Test
 void thermostatWorksCorrectly() {
   Thermostat thermostat = new Thermostat();
@@ -74,7 +74,7 @@ void thermostatWorksCorrectly() {
   assertEquals(25, thermostat.target());
 }
 
-// C
+// C - Verdict is simplify. Doesn't need a nested class, a lone case
 @Nested
 class Defaults {
   @Test
@@ -83,7 +83,7 @@ class Defaults {
   }
 }
 
-// D
+// D - Verdict is rename/simplify, name is vague in context, also should have a more vague room name like "" instead of "kitchen"
 @Test
 void readingKeepsItsDegrees() {
   assertEquals(21, new Reading(21, "kitchen").degrees());
