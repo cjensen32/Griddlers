@@ -47,11 +47,11 @@ Estimated after: 14 tests, ~87 lines; coverage impact: none (measured).
 | `constructorPreservesCellValues` | keep | The 5×4 rectangle is what tells rows from columns. | fixture can catch the bug |
 | `constructorAcceptsSmallestGrid` | merge | Same 1×1 grid as `smallestGridSizeAndContent`. Keep one test named `constructorAcceptsOneByOneGrid`. | one behavior per test |
 | `constructorRejectsNullRow` | keep | The only test of the first-row null check. | |
-| `constructorRejectsEmptyRows` | merge | It fails at the same `row.isEmpty()` line as `constructorRejectsEmptyCellRow`. Keep the one with the empty middle row, as `constructorRejectsEmptyRow`. | several tests red for one reason |
+| `constructorRejectsEmptyRows` | merge | It fails at the same `row.isEmpty()` line as `constructorRejectsEmptyRow`. Keep the one with the empty middle row, as `constructorRejectsEmptyRow`. | several tests red for one reason |
 | `constructorRejectsRaggedRows` | simplify | Keep both grids, since longer and shorter rows are different mistakes. Delete the `@DisplayName`: it says "Rectangular", and a rectangle is valid. | name and body disagree |
 | `constructorRejectsNullCell` | keep | The only test of the null-cell check. | |
 | `constructorRejectsEmptyCells` | rename | `new ArrayList<>(List.of())` is just `List.of()`. Name it `constructorRejectsNoRows`. | name says the outcome |
-| `constructorRejectsEmptyCellRow` | keep | The one kept from the merge above. | |
+| `constructorRejectsEmptyRow` | keep | The one kept from the merge above. | |
 | **DimensionsAndLookup** | | | |
 | `getSizeReturnsGridDimension` | rename | It calls `getWidth()`, so name it `getWidthReturnsColumnCount`. | name and body disagree |
 | `getCellsReturnsRowsWithExpectedSize` | cut | `constructorPreservesCellValues` compares every row whole, sizes included. | covered better elsewhere |

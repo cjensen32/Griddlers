@@ -3,7 +3,6 @@ package com.connorjensen.griddlers.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -48,7 +47,8 @@ class GriddlerTest {
   void constructorAcceptsOneByOneGrid() {
     List<List<Cell>> smallestGridPossible = List.of(List.of(Cell.EMPTY));
     Griddler smallestGriddler = new Griddler(smallestGridPossible);
-
+    assertEquals(1, smallestGriddler.getWidth());
+    assertEquals(Cell.EMPTY, smallestGriddler.getCell(0, 0));
     assertEquals(smallestGridPossible, smallestGriddler.getCells());
   }
 
@@ -94,13 +94,13 @@ class GriddlerTest {
 
   @Test
   void constructorRejectsNoRows() {
-    List<List<Cell>> cellsWithEmptyShape = new ArrayList<>(List.of());
+    List<List<Cell>> cellsWithEmptyShape = List.of();
 
     assertThrows(IllegalArgumentException.class, () -> new Griddler(cellsWithEmptyShape));
   }
 
   @Test
-  void constructorRejectsEmptyCellRow() {
+  void constructorRejectsEmptyRow() {
     List<List<Cell>> cellsWithEmptyRow =
         List.of(List.of(Cell.EMPTY, Cell.FILLED), List.of(), List.of(Cell.FILLED, Cell.UNKNOWN));
     assertThrows(IllegalArgumentException.class, () -> new Griddler(cellsWithEmptyRow));
