@@ -76,7 +76,7 @@ Read this first: the whole file stays green if `Gutter` copies only the outer li
 | all four `@Nested` classes + every `@DisplayName` | simplify | About 9 tests remain, and each method name already says what its display name says. Flatten. | `@Nested` noise |
 | field `expected` | rename | It's the gutter under test, not an expected value. Call it `gutter`, and put `assertEquals(expected, actual)` in that order. | name says the outcome |
 | **Construction** | | | |
-| `storesRowCluesWithSameValues` | merge | Same behavior as the column version. Make it one `storesCluesWithTheSameValues` with an `assertAll`. | one behavior per test |
+| `storeCluesWithTheSameValues` | merge | Same behavior as the column version. Make it one `storesCluesWithTheSameValues` with an `assertAll`. | one behavior per test |
 | `storesColumnCluesWithSameValues` | merge | Into the test above. | one behavior per test |
 | `acceptsEmptyOuterLists` | simplify | Use `new Gutter(List.of(), List.of())`. The non-empty `rowClues` half repeats the test above. | one behavior per test |
 | `acceptsEmptyInnerLists` | keep | A blank row's clue is empty. It's a real case. | edge cases |
@@ -88,7 +88,7 @@ Read this first: the whole file stays green if `Gutter` copies only the outer li
 | `innerListMutationDoesNotLeak` | simplify | Delete the two `.set(0, List.of(1, 1, 1, 1))` lines. They change the outer list, so the test passes even with a shallow copy. With only the inner `.set(0, 5)` left, it fails on a shallow copy. | what edit turns it red? |
 | `storedListsAreNewInstances` | cut | `assertNotSame` checks how the copy is made, not what `Gutter` promises. The two leak tests check the promise. | promise, not how |
 | **Immutability** | | | |
-| `rowCluesOuterUnmodifiable` | merge | Removing the one `unmodifiableList` on the outer list turns both outer tests red. Make one `outerListsAreUnmodifiable` covering both accessors, with one `add` each. | several tests red for one reason |
+| `outerListsAreUnmodifiable` | merge | Removing the one `unmodifiableList` on the outer list turns both outer tests red. Make one `outerListsAreUnmodifiable` covering both accessors, with one `add` each. | several tests red for one reason |
 | `columnCluesOuterUnmodifiable` | merge | Into the test above. | several tests red for one reason |
 | `rowCluesInnerUnmodifiable` | merge | Same again for the inner lists: make one `innerListsAreUnmodifiable`. | several tests red for one reason |
 | `columnCluesInnerUnmodifiable` | merge | Into the test above. | several tests red for one reason |
