@@ -2,13 +2,13 @@
 
 Run the generator as a command that reports success or failure through its exit code and can replay any random board from its seed.
 
-<!-- A1–A6 are titles only; their files are written when you reach them. A6 is a seed lesson: no shape contract, and its harness example is written only after you approve a short description of it. -->
+<!-- A2–A6 are titles only; their files are written when you reach them. A6 is a seed lesson: no shape contract, and its harness example is written only after you approve a short description of it. -->
 
-| # | Assignment                               | Goal                                                                                          | Min | Done |
-|---|------------------------------------------|-----------------------------------------------------------------------------------------------|-----|------|
-| 1 | A command you can call                   | Move the work into `GriddlerCommand.run`; `Main` only calls `System.exit` with its status.    | 40  | ☐    |
-| 2 | Exit codes and diagnostics               | Print by default, save only with `--out`, and exit 0, 1, or 2 as the capstone says.           | 40  | ☐    |
-| 3 | Seeds you can replay                     | Add `--seed <n>`, report the seed on stderr, and replay a board.                              | 40  | ☐    |
+| # | Assignment                                             | Goal                                                                                                                  | Min | Done |
+|---|--------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|-----|------|
+| 1 | [A command you can call](A1-a-command-you-can-call.md) | Move the work into `GriddlerCommand.run`; `Main` only calls `System.exit` with its status.                            | 40  | ☐    |
+| 2 | Exit codes and diagnostics                             | Print by default, save only with `--out`, and exit 0, 1, or 2 as the capstone says.                                   | 40  | ☐    |
+| 3 | Seeds you can replay                                   | Parse `--seed <n>` into the record's `seed`, report it on stderr, replay a board, and let `-r` come before other flags. | 40  | ☐    |
 | 4 | One flow test                            | Test `run` from arguments to board against an expected board written by hand.                 | 45  | ☐    |
 | 5 | Close out 2.3                            | Answer the carried-over [2.3 close-out questions 1–4](../03-the-three-packages.md#close-out). | 30  | ☐    |
 | 6 | A look at a subprocess test *(optional)* | Copy in a given harness, change one thing, and answer why/how questions.                      | 45  | ☐    |

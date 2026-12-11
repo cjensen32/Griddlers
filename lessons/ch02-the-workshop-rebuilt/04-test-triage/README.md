@@ -12,4 +12,6 @@ Cut your test suite to the tests that would catch a real mistake, each named for
 | 4 | Seeds and clues                                            | Triage part 1 of `GriddlerEngineTest` (cells and clues), including its shared static fixture.                   | 35  | X    |
 | 5 | One golden, many targeted                                  | Triage part 2 of `GriddlerEngineTest` (rendering): keep one golden per output shape.                            | 40  | X    |
 
+Done 2026-12-11, in about 3–4 hours (planned 3 h 10 min).
+
 Work from the [audit](audit.md) (one row per test). The rules behind it are in the [keep list](keep-list.md).
