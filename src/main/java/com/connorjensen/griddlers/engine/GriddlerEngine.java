@@ -17,13 +17,13 @@ public final class GriddlerEngine {
     }
   }
 
-  public static List<List<Cell>> alternatingCells(int width, int height) {
-    List<List<Cell>> cells = new ArrayList<>(height);
+  public static List<List<Cell>> alternatingCells(int columnCount, int rowCount) {
+    List<List<Cell>> cells = new ArrayList<>(rowCount);
 
     // Create unrandomized cells
-    for (int i = 0; i < height; i++) {
+    for (int i = 0; i < rowCount; i++) {
       List<Cell> newRow = new ArrayList<>();
-      for (int j = 0; j < width; j++) {
+      for (int j = 0; j < columnCount; j++) {
         newRow.add(((i + j) % 2 == 0) ? Cell.FILLED : Cell.EMPTY);
       }
       cells.add(newRow);

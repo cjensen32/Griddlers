@@ -53,27 +53,27 @@ class GriddlerEngineTest {
   private static Stream<Arguments> deriveMeasureWidth() {
     return Stream.of(
         arguments(
-            "measure() keeps cellWidth minimum of 3 ",
+            "no clues: cellWidth stays at minimum of 3",
             new Gutter(List.of(), List.of()),
             new Layout(0, 2, 3, 0)),
         arguments(
-            "measure() widens cellWidth for multi-digit clues",
+            "2-digit column clue: cellWidth 4 is bumped to 5",
             new Gutter(List.of(), List.of(List.of(10))),
             new Layout(0, 2, 5, 1)),
         arguments(
-            "measure() widens gutterWidth for multi-digit clues",
+            "2-digit row clue: gutterWidth widens to 3",
             new Gutter(List.of(List.of(10)), List.of()),
             new Layout(1, 3, 3, 0)),
         arguments(
-            "measure() forces even cellWidth",
+            "3-digit column clue: cellWidth 5 stays 5 as it is odd",
             new Gutter(List.of(), List.of(List.of(100))),
             new Layout(0, 2, 5, 1)),
         arguments(
-            "xClueSize determined by longest rowClues list ",
+            "xClueSize is the longest row's clue count ",
             new Gutter(List.of(List.of(1), List.of(1, 1, 1, 1, 1, 1)), List.of()),
             new Layout(6, 2, 3, 0)),
         arguments(
-            "yClueSize determined by longest columnClues list",
+            "yClueSize is the longest column's clue count",
             new Gutter(List.of(), List.of(List.of(1), List.of(1, 1, 1, 1, 1, 1))),
             new Layout(0, 2, 3, 6)));
   }
@@ -202,7 +202,8 @@ class GriddlerEngineTest {
   void randomizeCellsReturnsSquareOfRequestedSize(int size) {
     Random random = new Random(1L);
     List<List<Cell>> randomCells = randomizeCells(size, random);
-    assertEquals(randomCells.size(), size);
+
+    assertEquals(size, randomCells.size());
     for (List<Cell> row : randomCells) {
       assertEquals(size, row.size());
     }
@@ -211,7 +212,10 @@ class GriddlerEngineTest {
   @Test
   void zeroSizeCellsReturnEmptyLists() {
     List<List<Cell>> randomizeCellsOutput = randomizeCells(0, new Random(0));
+    List<List<Cell>> alternatingCellsOutput = alternatingCells(0, 0);
+
     assertEquals(List.of(), randomizeCellsOutput);
+    assertEquals(List.of(), alternatingCellsOutput);
   }
 
   @Test
@@ -282,26 +286,13 @@ class GriddlerEngineTest {
         +---+---+---+
         """;
     List<List<Cell>> cells = alternatingCells(3, 2);
-    Gutter gutter = new Gutter(blankGutter(3), blankGutter(2));
+    Gutter gutter = new Gutter(blankGutter(2), blankGutter(3));
 
     assertEquals(expected, render(new Griddler(cells), gutter));
   }
 
-  private static Stream<Arguments> drawExCases() {
-    return Stream.of(
-        arguments(
-            "1 x 1: Filled Griddler matches Golden Output",
-            """
-              | 1 |
-            --+---+
-            1 | # |
-            --+---+
-            """,
-            new Griddler(List.of(List.of(Cell.FILLED)))));
-  }
-
   @Test
-  void drawExtraCases() {
+  void renderDrawsDerivedClues() {
     String expected =
         """
           | 1 |
