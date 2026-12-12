@@ -2,13 +2,15 @@ package com.connorjensen.griddlers.tools;
 
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 public class CLIParser {
   public static final int DEFAULT_SIZE = 4;
 
   private CLIParser() {}
 
-  public record ParsedArgs(Optional<Path> outPath, int size, boolean randomize) {}
+  public record ParsedArgs(
+      Optional<Path> outPath, int size, boolean randomize, OptionalLong seed) {}
 
   public static ParsedArgs parse(String[] args) {
     Optional<Path> outPath = Optional.empty();
@@ -57,6 +59,6 @@ public class CLIParser {
         default -> throw new IllegalArgumentException("Unknown argument at index: " + i);
       }
     }
-    return new ParsedArgs(outPath, size, randomize);
+    return new ParsedArgs(outPath, size, randomize, OptionalLong.empty());
   }
 }

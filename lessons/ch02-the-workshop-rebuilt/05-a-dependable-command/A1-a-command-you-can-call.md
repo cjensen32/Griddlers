@@ -55,11 +55,11 @@ Two files: `src/main/java/com/connorjensen/griddlers/tools/GriddlerCommand.java`
 
 ## Done when
 
-- [ ] `Main --bogus` prints one `error:` line, no stack trace, and `echo $?` shows `2`.
-- [ ] `Main` with no flags still prints the 4x4 board, and `echo $?` shows `0`.
-- [ ] `Main -s 5 -r` still prints a random 5x5 board.
-- [ ] `GriddlerCommand` has no `assert` and no `= null`.
-- [ ] `mvn -B verify` green and committed
+- [x] `Main --bogus` prints one `error:` line, no stack trace, and `echo $?` shows `2`.
+- [x] `Main` with no flags still prints the 4x4 board, and `echo $?` shows `0`.
+- [x] `Main -s 5 -r` still prints a random 5x5 board.
+- [x] `GriddlerCommand` has no `assert` and no `= null`.
+- [x] `mvn -B verify` green and committed
 
 ## If stuck
 

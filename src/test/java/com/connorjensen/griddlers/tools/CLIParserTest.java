@@ -7,6 +7,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -60,23 +61,26 @@ class CLIParserTest {
   private static Stream<Arguments> deriveParseFlags() {
     return Stream.of(
         /* testName, Args, expected */
-        arguments("no flags works", new String[] {}, new ParsedArgs(Optional.empty(), 4, false)),
+        arguments(
+            "no flags works",
+            new String[] {},
+            new ParsedArgs(Optional.empty(), 4, false, OptionalLong.empty())),
         arguments(
             "'--size' flag works",
             new String[] {"--size", "30"},
-            new ParsedArgs(Optional.empty(), 30, false)),
+            new ParsedArgs(Optional.empty(), 30, false, OptionalLong.empty())),
         arguments(
             "'--out' flag works ('testOut.txt')",
             new String[] {"--out", "testOut.txt"},
-            new ParsedArgs(Optional.of(Path.of("testOut.txt")), 4, false)),
+            new ParsedArgs(Optional.of(Path.of("testOut.txt")), 4, false, OptionalLong.empty())),
         arguments(
             "'--random' flag works",
             new String[] {"--random"},
-            new ParsedArgs(Optional.empty(), 4, true)),
+            new ParsedArgs(Optional.empty(), 4, true, OptionalLong.empty())),
         arguments(
             "'--random' flag works (with 'false')",
             new String[] {"--random", "false"},
-            new ParsedArgs(Optional.empty(), 4, false)));
+            new ParsedArgs(Optional.empty(), 4, false, OptionalLong.empty())));
   }
 
   @ParameterizedTest(name = "{0}")

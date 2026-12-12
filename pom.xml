@@ -144,6 +144,7 @@
         <configuration>
           <excludes>
             <exclude>com/connorjensen/griddlers/Main.class</exclude>
+            <exclude>com/connorjensen/griddlers/tools/GriddlerCommand.class</exclude>
           </excludes>
         </configuration>
         <executions>
