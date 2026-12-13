@@ -42,9 +42,19 @@ class CLIParserTest {
             new String[] {"-s", "5s"},
             "'5s' is not an integer"),
         arguments(
-            "random doesn't accept values starting with '-'",
-            new String[] {"--random", "-false"},
+            "random flag errors on non-boolean string entry",
+            new String[] {"--random", "maybe"},
             "--random - value has to be true, false, or blank"),
+        arguments(
+            "random flag throws default error on boolean string starting with `-`",
+            new String[] {"--random", "-false"},
+            "Unknown argument at index: 1"),
+        arguments(
+            "--seed flag requires a long value", new String[] {"--seed"}, "--seed requires a long"),
+        arguments(
+            "--seed flag fails on invalid value",
+            new String[] {"--seed", "abc"},
+            "'abc' is not a long"),
         arguments(
             "unexpected args fail", new String[] {"--unexpected"}, "Unknown argument at index: 0"));
   }
@@ -77,6 +87,14 @@ class CLIParserTest {
             "'--random' flag works",
             new String[] {"--random"},
             new ParsedArgs(Optional.empty(), 4, true, OptionalLong.empty())),
+        arguments(
+            "'--seed' flag accepts a positive value",
+            new String[] {"--seed", "99859"},
+            new ParsedArgs(Optional.empty(), 4, true, OptionalLong.of(99859))),
+        arguments(
+            "'--seed' flag accepts a negative value",
+            new String[] {"--seed", "-999"},
+            new ParsedArgs(Optional.empty(), 4, true, OptionalLong.of(-999))),
         arguments(
             "'--random' flag works (with 'false')",
             new String[] {"--random", "false"},

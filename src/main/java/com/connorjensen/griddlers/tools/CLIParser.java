@@ -15,6 +15,7 @@ public class CLIParser {
   public static ParsedArgs parse(String[] args) {
     Optional<Path> outPath = Optional.empty();
     int size = DEFAULT_SIZE;
+    OptionalLong seed = OptionalLong.empty();
     boolean randomize = false;
 
     for (int i = 0; i < args.length; i++) {
@@ -50,15 +51,26 @@ public class CLIParser {
           if (i < args.length - 1) {
             if (args[i + 1].equalsIgnoreCase("true") || args[i + 1].equalsIgnoreCase("false")) {
               randomize = Boolean.parseBoolean(args[++i]);
-            } else {
+            } else if (!args[i + 1].startsWith("-")) {
               throw new IllegalArgumentException(
                   args[i] + " - value has to be true, false, or blank");
             }
           }
         }
+        case "--seed" -> {
+          randomize = true;
+          if (i + 1 >= args.length) {
+            throw new IllegalArgumentException(args[i] + " requires a long");
+          }
+          try {
+            seed = OptionalLong.of(Long.parseLong(args[++i]));
+          } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("'" + args[i] + "' is not a long");
+          }
+        }
         default -> throw new IllegalArgumentException("Unknown argument at index: " + i);
       }
     }
-    return new ParsedArgs(outPath, size, randomize, OptionalLong.empty());
+    return new ParsedArgs(outPath, size, randomize, seed);
   }
 }
