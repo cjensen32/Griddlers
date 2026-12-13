@@ -3,7 +3,10 @@ package com.connorjensen.griddlers.tools;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Random;
@@ -15,7 +18,7 @@ import com.connorjensen.griddlers.model.Griddler;
 public final class GriddlerCommand {
   private GriddlerCommand() {}
 
-  public static int run(String[] args, PrintStream out, PrintStream err) throws IOException {
+  public static int run(String[] args, PrintStream out, PrintStream err) {
     CLIParser.ParsedArgs parsed;
     List<List<Cell>> cells;
 
@@ -34,17 +37,28 @@ public final class GriddlerCommand {
 
     Griddler griddler = new Griddler(cells);
     String griddlerString = GriddlerEngine.render(griddler, GriddlerEngine.clues(griddler));
-
-    Path target = parsed.outPath().isPresent() ? parsed.outPath().get() : freshPath();
-    Files.writeString(target, griddlerString, StandardCharsets.UTF_8);
-
     out.print(griddlerString);
-    return 0;
-  }
 
-  static Path freshPath() throws IOException {
-    Path newPath = Files.createTempDirectory("Griddlers_");
-    newPath = Path.of(String.valueOf(newPath), "Griddler.txt");
-    return newPath;
+    if (parsed.outPath().isPresent()) {
+      Path target = parsed.outPath().get().toAbsolutePath();
+      try {
+        Files.writeString(target, griddlerString, StandardCharsets.UTF_8);
+        err.println("Saved to: " + target.toAbsolutePath());
+
+      } catch (NoSuchFileException n) {
+        err.println("error: Directory doesn't exist: " + target.getParent());
+        return 1;
+      } catch (AccessDeniedException a) {
+        err.println("error: Access denied to " + target.toAbsolutePath());
+        return 1;
+      } catch (FileSystemException f) {
+        err.println("error: " + target.toAbsolutePath() + " " + f.getReason());
+        return 1;
+      } catch (IOException e) {
+        err.println(e.getMessage());
+        return 1;
+      }
+    }
+    return 0;
   }
 }

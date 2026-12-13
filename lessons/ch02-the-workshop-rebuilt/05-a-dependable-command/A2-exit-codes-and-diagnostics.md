@@ -52,12 +52,12 @@ One file: `src/main/java/com/connorjensen/griddlers/tools/GriddlerCommand.java`.
 
 ## Done when
 
-- [ ] No flags: the board on stdout, nothing on stderr, `exit=0`, and no new `Griddlers_*` folder appears (`ls $TMPDIR | grep -c Griddlers_` doesn't change).
-- [ ] `--out board.txt`: the board on stdout, the same text in `board.txt`, a `saved to` line on stderr, and `exit=0`.
-- [ ] `--out /nope/x.txt`: the board on stdout, one `error:` line on stderr with no stack trace, and `exit=1`.
-- [ ] `--bogus`: nothing on stdout, one `error:` line on stderr, and `exit=2`.
-- [ ] Neither `run` nor `main` declares `throws IOException`.
-- [ ] `mvn -B verify` green and committed
+- [x] No flags: the board on stdout, nothing on stderr, `exit=0`, and no new `Griddlers_*` folder appears (`ls $TMPDIR | grep -c Griddlers_` doesn't change).
+- [x] `--out board.txt`: the board on stdout, the same text in `board.txt`, a `saved to` line on stderr, and `exit=0`.
+- [x] `--out /nope/x.txt`: the board on stdout, one `error:` line on stderr with no stack trace, and `exit=1`.
+- [x] `--bogus`: nothing on stdout, one `error:` line on stderr, and `exit=2`.
+- [x] Neither `run` nor `main` declares `throws IOException`.
+- [x] `mvn -B verify` green and committed
 
 Optional cleanup of the folders older runs left behind: `rm -r "$TMPDIR"/Griddlers_*`.
 
