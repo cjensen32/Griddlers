@@ -54,7 +54,7 @@ class CLIParserTest {
         arguments(
             "--seed flag fails on invalid value",
             new String[] {"--seed", "abc"},
-            "'abc' is not a long"),
+            "'abc' is not a valid seed"),
         arguments(
             "unexpected args fail", new String[] {"--unexpected"}, "Unknown argument at index: 0"));
   }

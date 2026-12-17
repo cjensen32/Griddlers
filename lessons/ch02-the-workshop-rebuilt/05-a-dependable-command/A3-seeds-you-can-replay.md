@@ -78,15 +78,15 @@ Keep this small. If `run` is starting to feel long, a private helper such as `ch
 
 ## Done when
 
-- [ ] `-r -s 5` prints a random 5x5 board and a `seed:` line on stderr.
-- [ ] Passing that seed back (`--seed <n> -s 5`) prints the identical board. Check it with `diff` (see hint 4).
-- [ ] `--seed 42` prints the same board on every run.
-- [ ] A negative seed printed by the command replays too.
-- [ ] No flags: still the 4x4 alternating board, nothing on stderr, `exit=0`.
-- [ ] `--seed`, `--seed abc`, and `--seed 99999999999999999999`: one `error:` line each, `exit=2`.
-- [ ] Every short form still works: `-o`, `-s`, `-r`, `-r true`, `-r false`.
-- [ ] Parser tests cover the new rows, and `mvn -B verify` is green.
-- [ ] Two commits: Part 1 (parser) and Part 2 (command).
+- [x] `-r -s 5` prints a random 5x5 board and a `seed:` line on stderr.
+- [x] Passing that seed back (`--seed <n> -s 5`) prints the identical board. Check it with `diff` (see hint 4).
+- [x] `--seed 42` prints the same board on every run.
+- [x] A negative seed printed by the command replays too.
+- [x] No flags: still the 4x4 alternating board, nothing on stderr, `exit=0`.
+- [x] `--seed`, `--seed abc`, and `--seed 99999999999999999999`: one `error:` line each, `exit=2`.
+- [x] Every short form still works: `-o`, `-s`, `-r`, `-r true`, `-r false`.
+- [x] Parser tests cover the new rows, and `mvn -B verify` is green.
+- [x] Two commits: Part 1 (parser) and Part 2 (command).
 
 ## If stuck
 

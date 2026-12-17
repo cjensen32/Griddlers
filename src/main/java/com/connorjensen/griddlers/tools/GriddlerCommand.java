@@ -21,6 +21,7 @@ public final class GriddlerCommand {
   public static int run(String[] args, PrintStream out, PrintStream err) {
     CLIParser.ParsedArgs parsed;
     List<List<Cell>> cells;
+    long seed;
 
     try {
       parsed = CLIParser.parse(args);
@@ -29,8 +30,14 @@ public final class GriddlerCommand {
       return 2;
     }
 
+    if (parsed.seed().isPresent()) {
+      seed = parsed.seed().getAsLong();
+    } else {
+      seed = new Random().nextLong();
+    }
     if (parsed.randomize()) {
-      cells = GriddlerEngine.randomizeCells(parsed.size(), new Random());
+      err.println("seed: " + seed);
+      cells = GriddlerEngine.randomizeCells(parsed.size(), new Random(seed));
     } else {
       cells = GriddlerEngine.alternatingCells(parsed.size(), parsed.size());
     }

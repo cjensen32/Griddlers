@@ -65,7 +65,7 @@ public class CLIParser {
           try {
             seed = OptionalLong.of(Long.parseLong(args[++i]));
           } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("'" + args[i] + "' is not a long");
+            throw new IllegalArgumentException("'" + args[i] + "' is not a valid seed");
           }
         }
         default -> throw new IllegalArgumentException("Unknown argument at index: " + i);
