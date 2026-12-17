@@ -34,6 +34,8 @@ class CLIParserTest {
             new String[] {"-s", "500"},
             "size has to be between 1 and 50"),
         arguments(
+            "size flag has a minimum", new String[] {"-s", "0"}, "size has to be between 1 and 50"),
+        arguments(
             "size flag cannot be negative",
             new String[] {"-s", "-100"},
             "-s cannot start with a '-'"),
@@ -56,7 +58,11 @@ class CLIParserTest {
             new String[] {"--seed", "abc"},
             "'abc' is not a valid seed"),
         arguments(
-            "unexpected args fail", new String[] {"--unexpected"}, "Unknown argument at index: 0"));
+            "unexpected args fail", new String[] {"--unexpected"}, "Unknown argument at index: 0"),
+        arguments(
+            "`--random false --seed <n>` flags fail as an illegal argument combo",
+            new String[] {"--random", "false", "--seed", "42"},
+            "--seed needs a random board; remove -r false"));
   }
 
   @ParameterizedTest(name = "{0} ==> throws {1}")
@@ -87,6 +93,18 @@ class CLIParserTest {
             "'--random' flag works",
             new String[] {"--random"},
             new ParsedArgs(Optional.empty(), 4, true, OptionalLong.empty())),
+        arguments(
+            "'--random false' works",
+            new String[] {"--random", "false"},
+            new ParsedArgs(Optional.empty(), 4, false, OptionalLong.empty())),
+        arguments(
+            "'--random true' works",
+            new String[] {"--random", "true"},
+            new ParsedArgs(Optional.empty(), 4, true, OptionalLong.empty())),
+        arguments(
+            "'--seed' flag doesn't set randomize if it is set",
+            new String[] {"--random", "true", "--seed", "42"},
+            new ParsedArgs(Optional.empty(), 4, true, OptionalLong.of(42))),
         arguments(
             "'--seed' flag accepts a positive value",
             new String[] {"--seed", "99859"},

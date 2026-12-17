@@ -16,7 +16,7 @@ public class CLIParser {
     Optional<Path> outPath = Optional.empty();
     int size = DEFAULT_SIZE;
     OptionalLong seed = OptionalLong.empty();
-    boolean randomize = false;
+    Optional<Boolean> randomize = Optional.empty();
 
     for (int i = 0; i < args.length; i++) {
       switch (args[i]) {
@@ -47,10 +47,10 @@ public class CLIParser {
           }
         }
         case "--random", "-r" -> {
-          randomize = true;
+          randomize = Optional.of(true);
           if (i < args.length - 1) {
             if (args[i + 1].equalsIgnoreCase("true") || args[i + 1].equalsIgnoreCase("false")) {
-              randomize = Boolean.parseBoolean(args[++i]);
+              randomize = Optional.of(Boolean.parseBoolean(args[++i]));
             } else if (!args[i + 1].startsWith("-")) {
               throw new IllegalArgumentException(
                   args[i] + " - value has to be true, false, or blank");
@@ -58,7 +58,9 @@ public class CLIParser {
           }
         }
         case "--seed" -> {
-          randomize = true;
+          if (randomize.isEmpty()) {
+            randomize = Optional.of(true);
+          }
           if (i + 1 >= args.length) {
             throw new IllegalArgumentException(args[i] + " requires a long");
           }
@@ -71,6 +73,10 @@ public class CLIParser {
         default -> throw new IllegalArgumentException("Unknown argument at index: " + i);
       }
     }
-    return new ParsedArgs(outPath, size, randomize, seed);
+    if (seed.isPresent() && !randomize.get()) {
+      throw new IllegalArgumentException("--seed needs a random board; remove -r false");
+    }
+    boolean random = randomize.orElse(false);
+    return new ParsedArgs(outPath, size, random, seed);
   }
 }
