@@ -85,12 +85,12 @@ Same file.
 
 ## Done when
 
-- [ ] `GriddlerCommandTest` exists in the `tools` test package.
-- [ ] The no-flags test checks status `0`, a hand-written board on stdout, and empty stderr.
-- [ ] The seed test checks two equal boards, both statuses `0`, and the exact seed line on stderr.
-- [ ] You saw the seed test fail with `new Random()`, then restored the code.
-- [ ] Each test has a `// Red if:` comment.
-- [ ] `mvn -B verify` green, and two commits: Part 1 and Part 2.
+- [x] `GriddlerCommandTest` exists in the `tools` test package.
+- [x] The no-flags test checks status `0`, a hand-written board on stdout, and empty stderr.
+- [x] The seed test checks two equal boards, both statuses `0`, and the exact seed line on stderr.
+- [x] You saw the seed test fail with `new Random()`, then restored the code.
+- [x] Each test has a `// Red if:` comment.
+- [x] `mvn -B verify` green, and two commits: Part 1 and Part 2.
 
 ## If stuck
 
